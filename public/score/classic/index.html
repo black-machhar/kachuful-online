@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kachuful — V2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bg-elements"></div>
+    <div id="homeScreen" class="app" style="max-width: 600px; margin-top: 50px; opacity: 0;"> 
+    <header class="game-header home-anim">
+        <div class="logo-area">
+             <div class="logo-circle"><img src="./images/logo.png" alt="🎴"></div>
+            <div class="title-group">
+                <h1>Kachuful</h1>
+                <p class="tagline">Main Menu</p>
+            </div>
+        </div>
+    </header>
+
+    <section class="panel home-anim" id="historySection" style="display:none; margin-bottom: 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+            <h3 style="margin:0">Match History</h3>
+            <button id="btnClearHistory" class="btn ghost small" style="color:#ef4444; border-color:#ef4444;">Clear All</button>
+        </div>
+        <div id="gameListContainer" style="max-height: 300px; overflow-y: auto;">
+            </div>
+    </section>
+
+    <section class="panel">
+        <h3 style="margin-top:0">New Game Setup</h3>
+        <div class="row" style="margin-bottom:15px">
+            <label style="flex:1">
+                <div class="small">Players (3-10)</div>
+                <input id="numPlayers" type="number" min="3" max="10" value="4">
+            </label>
+            <label style="flex:1">
+        <div class="small">Start Cards</div> <input id="startCards" type="number" min="1" max="30" value="1">
+    </label>
+            <label style="flex:1">
+                <div class="small">Max Cards</div>
+                <input id="maxCards" type="number" min="1" max="30" value="7">
+            </label>
+            
+        </div>
+        <div class="small muted">Enter names in bidding order:</div>
+        <div id="nameInputs" style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px;"></div>
+        <button class="btn" id="btnStart" style="width:100%; margin-top:20px;">Start Game</button>
+    </section>
+</div>
+
+    <div id="gameScreen" class="app" style="display:none;">
+        <header class="game-header">
+            <div class="logo-area">
+                <div class="logo-circle"><img src="./images/logo.png" alt="🎴"></div>
+                <div class="title-group">
+                    <h1>Kachuful</h1>
+                    <p class="tagline">Live Score & Bidding</p>
+                </div>
+            </div>
+            <div class="rules-chip">
+                <span>⚠️</span>
+                <span>Last bidder cannot bid exact remaining tricks. Win = bid + 10, Lose = -bid</span>
+            </div>
+        </header>
+
+        <div class="left-col">
+            <section class="round-info panel" id="roundPanel">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div class="round-badge" id="roundBadge">Round 1</div>
+                        <div class="muted" id="cardsInfo">Cards: 1</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="small">Joker / trump</div>
+                        <div style="font-size:1.1rem; font-weight:800;" id="jokerSuit">—</div>
+                    </div>
+                </div>
+                <div class="status">
+                    <div class="small">Dealer: <strong id="dealerName">—</strong></div>
+                    <button class="btn ghost small" id="menuBtn" style="margin-left:auto; padding: 5px 10px;">Menu</button>
+                </div>
+                <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+    <input type="checkbox" id="autoNext" checked>
+    <label for="autoNext" style="margin:0">Auto-start next round</label>
+</div>
+            </section>
+
+            <section class="bids panel" id="bidsPanel">
+                <h3 style="margin:0 0 8px 0">Bidding</h3>
+                <div class="hint">Active bidder is highlighted.</div>
+                <div class="order-list" id="orderList" style="margin-top:12px;"></div>
+                <div style="margin-top:8px;">
+                    <button class="btn" id="btnConfirmBids" disabled>Confirm Bids</button>
+                    <button class="btn ghost" id="btnClearBids" style="margin-left:8px">Clear</button>
+                </div>
+            </section>
+
+            <section class="results panel" id="resultsPanel" style="display:none;">
+                <h3 style="margin:0 0 8px 0">Tricks Won</h3>
+                <div id="resultsList" style="margin-top:12px"></div>
+                <div style="margin-top:8px;">
+                    <button class="btn" id="btnSaveResults" disabled>Save & Next Round</button>
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel right-col">
+            <h3>Live Leaderboard</h3>
+            <div style="overflow:auto; margin-top:10px;">
+                <table class="score-table" id="scoreTable"></table>
+            </div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+                <div class="small muted">Rounds: <strong id="roundCount">0</strong></div>
+            </div>
+        </aside>
+        <button class="btn bad" id="btnEndGame" style="width: 100%; margin-top: 15px; background: #64748b;">Finish Match</button>
+    </div>
+
+<div id="celebrationScreen" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(15, 23, 42, 0.95); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px;">
+    <div id="winnerContent">
+        <div class="trophy" style="font-size: 80px;">🏆</div>
+        <h1 id="winnerName" style="font-family: 'Luckiest Guy', cursive; font-size: 3.5rem; color: var(--accent); margin: 10px 0;">PLAYER NAME</h1>
+        <p style="font-size: 1.5rem; margin-bottom: 30px;">CHAMPION OF KACHUFUL!</p>
+        
+        <div id="finalStandings" style="margin-bottom: 30px; width: 100%; max-width: 400px;">
+            </div>
+        
+        <button class="btn" onclick="location.reload()">Back to Menu</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

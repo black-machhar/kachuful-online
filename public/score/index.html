@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#170510">
+  <title>Kachuful — Score Keeper</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --gold: #ffd36b;
+      --gold2: #f2a81d;
+      --cream: #fff3dc;
+      --mut: #cfaebb;
+      --ruby: #ff6b7a;
+      --teal: #43e3c6;
+      --glass: rgba(255, 235, 200, .07);
+      --line: rgba(255, 211, 107, .3);
+      --hd: 'Baloo 2', system-ui, sans-serif;
+      --grad: linear-gradient(180deg, #ffdc82, #f2a81d);
+      --bg: radial-gradient(900px 600px at 85% -10%, #6e1b46 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #3b0f2c, transparent 60%), #170510;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .45);
+      --inbg: rgba(255, 255, 255, .07);
+      --thbg: #6b1a3f;
+      --thc: #fff3dc;
+      --tfbg: #3a1230;
+      --ovbg: rgba(18, 5, 14, .93);
+      --pillbg: rgba(255, 255, 255, .1);
+      --avbg: radial-gradient(circle at 30% 25%, #a8456a, #4a1230);
+      --gt1: #fff0b8;
+      --gt2: #f2a81d;
+      --prbg: rgba(255, 255, 255, .03)
+    }
+
+    :root[data-th=light] {
+      --cream: #2c1a24;
+      --mut: #7d6672;
+      --gold: #b5691a;
+      --glass: rgba(255, 255, 255, .8);
+      --line: rgba(142, 27, 52, .16);
+      --ruby: #d63a52;
+      --teal: #0e9b83;
+      --bg: radial-gradient(800px 500px at 90% -10%, #ffe3c9 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #d9f3ec, transparent 60%), #fff9f1;
+      --shadow: 0 10px 30px rgba(120, 60, 40, .12);
+      --inbg: #fff;
+      --thbg: #8e1b34;
+      --thc: #fff;
+      --tfbg: #f6e7da;
+      --ovbg: rgba(255, 249, 241, .96);
+      --pillbg: rgba(142, 27, 52, .08);
+      --avbg: radial-gradient(circle at 30% 25%, #ffe2cf, #ffb98c);
+      --gt1: #e0951c;
+      --gt2: #a8233f;
+      --prbg: rgba(255, 255, 255, .65)
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--cream);
+      background: var(--bg);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text
+    }
+
+    button {
+      font: inherit;
+      font-weight: 700;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 22px;
+      min-height: 46px;
+      cursor: pointer;
+      color: #2a1400;
+      background: var(--grad);
+      box-shadow: 0 8px 22px rgba(242, 168, 29, .3);
+      transition: transform .12s, filter .15s
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.08)
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(.97)
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    button.g {
+      background: var(--glass);
+      color: var(--cream);
+      box-shadow: none;
+      border: 1px solid var(--line)
+    }
+
+    button.danger {
+      background: transparent;
+      color: var(--ruby);
+      border: 1px solid rgba(255, 107, 122, .5);
+      box-shadow: none
+    }
+
+    button.sm {
+      padding: 6px 14px;
+      min-height: 36px;
+      font-size: .85rem
+    }
+
+    .ib {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 50%
+    }
+
+    input {
+      font: inherit;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--inbg);
+      color: var(--cream);
+      width: 100%;
+      font-size: 1rem;
+      outline: none
+    }
+
+    input:focus {
+      border-color: var(--gold)
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--hd);
+      margin: 0;
+      font-weight: 800
+    }
+
+    .gt {
+      background: linear-gradient(180deg, var(--gt1), var(--gt2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .mut {
+      color: var(--mut)
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .panel {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow)
+    }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px
+    }
+
+    .home {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 100dvh
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 440px;
+      justify-self: center;
+      filter: drop-shadow(0 24px 30px #000a);
+      animation: bob 4.5s ease-in-out infinite
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translateY(-10px)
+      }
+    }
+
+    .names {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px
+    }
+
+    .grid3 label {
+      font-size: .75rem;
+      color: var(--mut)
+    }
+
+    .hitem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      background: var(--glass)
+    }
+
+    .hitem:hover {
+      border-color: var(--gold)
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain
+    }
+
+    .brand b {
+      font-family: var(--hd);
+      font-size: 1.3rem
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+      align-items: start
+    }
+
+    .rhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px
+    }
+
+    .badge {
+      font-family: var(--hd);
+      font-size: 1.3rem;
+      font-weight: 800
+    }
+
+    .badge small {
+      display: block;
+      font-family: Inter;
+      font-size: .7rem;
+      color: var(--mut);
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase
+    }
+
+    .trump {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--mut)
+    }
+
+    .trump b {
+      font-size: 1.6rem;
+      line-height: 1;
+      color: var(--cream);
+      font-family: Inter
+    }
+
+    .trump b.r {
+      color: #ff7b8a
+    }
+
+    .pill {
+      font-size: .8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--pillbg);
+      color: var(--mut)
+    }
+
+    .pill.ok {
+      background: rgba(67, 227, 198, .18);
+      color: var(--teal)
+    }
+
+    .pill.bad {
+      background: rgba(255, 107, 122, .18);
+      color: var(--ruby)
+    }
+
+    .pr {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--prbg)
+    }
+
+    .pr.ok {
+      border-color: rgba(67, 227, 198, .5)
+    }
+
+    .pr .h {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .pr .h b {
+      flex: 1
+    }
+
+    .tag {
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--line);
+      padding: 1px 7px;
+      border-radius: 99px;
+      margin-left: 6px
+    }
+
+    .av {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      background: var(--avbg);
+      border: 2px solid var(--line);
+      flex: none
+    }
+
+    .av.s {
+      width: 32px;
+      height: 32px;
+      font-size: 1.05rem
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px
+    }
+
+    .chip {
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border-radius: 13px;
+      font-family: var(--hd);
+      font-size: 1.25rem;
+      background: var(--glass);
+      color: var(--gold);
+      border: 1.5px solid var(--line);
+      box-shadow: none
+    }
+
+    .chip.sel {
+      background: var(--grad);
+      color: #2a1400;
+      border-color: transparent
+    }
+
+    .chip:disabled {
+      text-decoration: line-through
+    }
+
+    .pts {
+      font-size: .75rem;
+      margin-left: auto
+    }
+
+    .p {
+      color: var(--teal);
+      font-weight: 700
+    }
+
+    .m {
+      color: var(--ruby);
+      font-weight: 700
+    }
+
+    .rank {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--glass)
+    }
+
+    .rank.first {
+      background: rgba(255, 211, 107, .16);
+      outline: 1px solid var(--line)
+    }
+
+    .rank .n {
+      flex: 1;
+      font-weight: 600
+    }
+
+    .rank small {
+      color: var(--mut);
+      display: block;
+      font-weight: 400;
+      font-size: .7rem
+    }
+
+    .rank b.t {
+      font-family: var(--hd);
+      font-size: 1.3rem
+    }
+
+    .tw {
+      max-height: 330px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem
+    }
+
+    td,
+    th {
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      text-align: center
+    }
+
+    th {
+      background: var(--thbg);
+      color: var(--thc);
+      position: sticky;
+      top: 0;
+      font-size: .74rem
+    }
+
+    tfoot td {
+      font-weight: 800;
+      background: var(--tfbg);
+      position: sticky;
+      bottom: 0
+    }
+
+    td small {
+      display: block;
+      color: var(--mut);
+      font-size: .62rem
+    }
+
+    tr.e {
+      cursor: pointer
+    }
+
+    tr.e:hover td {
+      background: rgba(255, 211, 107, .1)
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: var(--ovbg);
+      backdrop-filter: blur(10px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px;
+      overflow: auto
+    }
+
+    .ov .panel {
+      margin: auto;
+      width: 100%;
+      max-width: 600px
+    }
+
+    .pod {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px
+    }
+
+    .pod>div {
+      flex: 1;
+      max-width: 130px;
+      border-radius: 14px 14px 0 0;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: .85rem;
+      text-align: center
+    }
+
+    .pod .p1 {
+      height: 150px;
+      background: linear-gradient(180deg, #ffd166, #e09b1a);
+      color: #3a2a00
+    }
+
+    .pod .p2 {
+      height: 118px;
+      background: linear-gradient(180deg, #d4d9e8, #8d95b3);
+      color: #1b1d33
+    }
+
+    .pod .p3 {
+      height: 96px;
+      background: linear-gradient(180deg, #e4a572, #a45f2b);
+      color: #2e1604
+    }
+
+    .pod b {
+      font-family: var(--hd);
+      font-size: 1.5rem
+    }
+
+    .mimg {
+      width: 140px;
+      margin: -6px auto -2px;
+      filter: drop-shadow(0 8px 14px #000a);
+      animation: bob 3.5s ease-in-out infinite;
+      display: block
+    }
+
+    .note {
+      background: rgba(255, 211, 107, .12);
+      color: var(--gold);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: .82rem
+    }
+
+    .rv {
+      animation: rv .6s both
+    }
+
+    @keyframes rv {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(.95)
+      }
+    }
+
+    .cf {
+      position: fixed;
+      top: -20px;
+      width: 9px;
+      height: 14px;
+      z-index: 60;
+      pointer-events: none;
+      border-radius: 2px
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2a1400;
+      color: #fff3dc;
+      padding: 10px 18px;
+      border-radius: 14px;
+      z-index: 99;
+      font-weight: 700
+    }
+
+    @media(max-width:860px) {
+
+      .home,
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        max-width: 260px
+      }
+
+      .home {
+        padding-top: 6px;
+        min-height: auto
+      }
+    }
+
+    input[type=checkbox] {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      accent-color: #f2a81d
+    }
+  </style>
+  <script>document.documentElement.dataset.th = localStorage.getItem('kachuful_ui') || localStorage.getItem('kscore_theme') || 'light'</script>
+</head>
+
+<body>
+  <main id="home" class="wrap home">
+    <img class="hero" src="../img/logo.webp" alt="Kachuful">
+    <div style="display:grid;gap:14px">
+      <div class="panel" id="resume" hidden></div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="gt" style="font-size:1.7rem">Score Keeper</h2><span class="row"><button class="g ib thb"
+              title="Light / dark theme">🌗</button><a href="../"
+              style="color:var(--gold);font-size:.85rem;text-decoration:none">← Home</a></span>
+        </div>
+        <div class="mut" style="font-size:.85rem;margin-top:-6px">Playing with real cards? Track bids and points here.
+        </div>
+        <div class="row"><b style="flex:1">Players</b><button class="g ib" id="pm">−</button><b id="pn"
+            style="width:1.6em;text-align:center;font-size:1.2rem">4</b><button class="g ib" id="pp">＋</button></div>
+        <div class="names" id="names"></div>
+        <div class="grid3"><label>Start cards<input id="sc" type="number" inputmode="numeric" min="1"
+              value="1"></label><label>Max cards<input id="mc" type="number" inputmode="numeric" min="1"
+              value="7"></label><label style="align-self:end"><button id="go" style="width:100%">Start
+              ▶</button></label></div>
+        <label class="row" style="font-size:.88rem;cursor:pointer"><input type="checkbox" id="hide" checked> 🎭 Suspense
+          mode — hide totals &amp; ranking until the end</label>
+        <div id="err" style="color:var(--ruby);font-size:.85rem;min-height:1.2em"></div>
+      </div>
+      <div class="panel" id="hist" hidden>
+        <h3>Match history</h3>
+        <div id="hl" style="display:grid;gap:8px"></div>
+      </div>
+      <a href="classic/" class="mut" style="text-align:center;font-size:.8rem">Open the classic version</a>
+    </div>
+  </main>
+  <main id="game" class="wrap" hidden>
+    <div class="top">
+      <div class="brand"><img src="../img/logo.webp" alt=""><b class="gt">Score Keeper</b></div>
+      <div class="row"><button class="g ib thb" title="Light / dark theme">🌗</button><button class="g sm" id="mn">☰
+          Menu</button></div>
+    </div>
+    <div class="layout">
+      <div style="display:grid;gap:14px">
+        <div class="panel">
+          <div class="rhead">
+            <div class="badge" id="rb"></div>
+            <div class="trump" id="tr"></div>
+          </div>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="mut"
+              style="font-size:.85rem">Dealer: <b id="dn" style="color:var(--gold)"></b></span><span class="pill"
+              id="sum"></span></div>
+        </div>
+        <div class="panel" id="cur"></div>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="panel">
+          <h3 id="rkh">Leaderboard</h3>
+          <div id="rk" style="display:grid;gap:6px"></div>
+        </div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <h3>Rounds <small class="mut" style="font-family:Inter;font-weight:400;font-size:.7rem">tap a row to
+                edit</small></h3><button class="g sm" id="el">✏️ Edit last round</button>
+          </div>
+          <div class="tw">
+            <table id="tb"></table>
+          </div>
+          <button class="danger" id="fin">🏁 Finish match &amp; show winner</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="ov" class="ov" hidden>
+    <div class="panel" id="ovb"></div>
+  </div>
+  <script>
+      const $ = i => document.getElementById(i), SU = ['♠', '♦', '♣', '♥'], NM = ['Kali', 'Charkat', 'Fuli', 'Lali'], 
+      AV = [
+        '🧔', '👩‍🦰', '👨‍🦱', '👩‍🦳', '🧑‍🎤',
+        '🤠', '🧙', '🥷', '🕵️', '👸',
+        '🤴', '🧛', '🧜‍♀️', '🧝‍♂️', '🧚',
+        '🧑‍🚀', '👨‍🚒', '👩‍🔬', '🧑‍🎨', '🦸'
+      ], 
+      KEY = 'kachuful_v2_games';
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      let G = null, np = 4, edit = null;
+      const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } }, put = a => { try { localStorage.setItem(KEY, JSON.stringify(a)) } catch { toast('Could not save (storage full)') } };
+      function save() { G.updated = Date.now(); const a = all(), i = a.findIndex(g => g.id === G.id); i > -1 ? a[i] = G : a.push(G); put(a) }
+      function toast(t) { document.querySelectorAll('#toast').forEach(e => e.remove()); const e = document.createElement('div'); e.id = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200) }
+      const vib = n => { try { navigator.vibrate && navigator.vibrate(n) } catch { } };
+      const pts = (b, w) => b === w ? b + 10 : b === 0 ? -w : -b, tot = i => G.rounds.reduce((s, r) => s + pts(r.bids[i], r.won[i]), 0), hit = i => G.rounds.filter(r => r.bids[i] === r.won[i]).length;
+      const order = (d, n) => Array.from({ length: n }, (_, k) => (d + 1 + k) % n), sum = a => a.reduce((s, x) => s + (x || 0), 0);
+      const fmt = v => v > 0 ? '+' + v : '' + v;
+      function confetti() { if (!document.body.animate) return; const c = ['#ffd36b', '#ff6b7a', '#43e3c6', '#fff3dc', '#f2a81d']; for (let i = 0; i < 80; i++) { const e = document.createElement('div'); e.className = 'cf'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % 5]; document.body.appendChild(e); e.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 40}px) rotate(${Math.random() * 720}deg)` }], { duration: 2200 + Math.random() * 1800, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => e.remove() } }
+      /* ---------- home ---------- */
+      function names() { const box = $('names'), old = [...box.querySelectorAll('input')].map(i => i.value); box.innerHTML = ''; for (let i = 0; i < np; i++) { const x = document.createElement('input'); x.maxLength = 14; x.placeholder = 'Player ' + (i + 1); x.value = old[i] || ''; box.appendChild(x) } $('pn').textContent = np }
+      $('pm').onclick = () => { if (np > 3) { np--; names() } }; $('pp').onclick = () => { if (np < 20)np++; names() } ;
+      function home() {
+        revealed = false; $('home').hidden = false; $('game').hidden = true; $('ov').hidden = true; const a = all().sort((x, y) => y.updated - x.updated), act = a.find(g => !g.finished);
+        $('resume').hidden = !act; if (act) { $('resume').innerHTML = `<div class="row" style="justify-content:space-between"><div><h3>Game in progress</h3><div class="mut" style="font-size:.82rem">Round ${act.round} · ${act.names.map(esc).join(', ')}</div></div><button id="rs">Resume ▶</button></div>`; $('rs').onclick = () => open(act.id) }
+        $('hist').hidden = !a.length; $('hl').innerHTML = ''; a.forEach(g => {
+          const t = g.names.map((_, i) => g.rounds.reduce((s, r) => s + pts(r.bids[i], r.won[i]), 0)), m = Math.max(...t), d = document.createElement('div'); d.className = 'hitem';
+          d.innerHTML = `<div><div class="mut" style="font-size:.72rem">${new Date(g.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div><b>${g.n} players</b> · ${g.finished ? '🏆 ' + esc(g.names[t.indexOf(m)]) + ' (' + m + ')' : '⏳ round ' + g.round}</div><button class="g sm" aria-label="Delete">✕</button>`;
+          d.onclick = () => open(g.id); d.querySelector('button').onclick = e => { e.stopPropagation(); if (confirm('Delete this match?')) { put(all().filter(x => x.id !== g.id)); home() } }; $('hl').appendChild(d)
+        })
+      }
+      $('go').onclick = () => {
+        const nm = [...$('names').querySelectorAll('input')].map((x, i) => x.value.trim() || 'P' + (i + 1)), s = parseInt($('sc').value), m = parseInt($('mc').value);
+        if (!(s >= 1 && m >= 1)) return $('err').textContent = 'Card counts must be at least 1.'; if (new Set(nm.map(x => x.toLowerCase())).size !== nm.length) return $('err').textContent = 'Each player needs a different name.'; $('err').textContent = '';
+        G = { id: Date.now(), names: nm, n: nm.length, start: s, max: m, hide: $('hide').checked, cards: s, dir: s >= m ? -1 : 1, last: s <= 1 && s >= m, round: 1, dealer: nm.length - 1, rounds: [], bids: Array(nm.length).fill(null), won: null, stage: 'bid', finished: false }; save(); show()
+      };
+      function open(id) { G = all().find(g => g.id === id); if (!G) return; G.finished ? results() : show() }
+      /* ---------- chips ---------- */
+      function chips(sel, N, forbid, cb) { const d = document.createElement('div'); d.className = 'chips'; for (let v = 0; v <= N; v++) { const b = document.createElement('button'); b.className = 'chip' + (sel === v ? ' sel' : ''); b.textContent = v; b.disabled = v === forbid; b.onclick = () => { vib(12); cb(v) }; d.appendChild(b) } return d }
+      function forbidFor(bids, N, dealer, n) { const o = order(dealer, n), last = o[n - 1]; if (o.slice(0, -1).some(i => bids[i] == null)) return { i: last, v: -1 }; return { i: last, v: N - sum(o.slice(0, -1).map(i => bids[i])) } }
+      /* ---------- game ---------- */
+      function show() { revealed = false; $('home').hidden = true; $('game').hidden = false; $('ov').hidden = true; draw(); window.scrollTo(0, 0) }
+      function draw() {
+        const s = (G.round - 1) % 4; $('rb').innerHTML = `Round ${G.round}<small>${G.cards} card${G.cards > 1 ? 's' : ''} each</small>`; $('tr').innerHTML = `Trump <b class="${s % 2 ? 'r' : ''}">${SU[s]}</b> ${NM[s]}`; $('dn').textContent = G.names[G.dealer];
+        const box = $('cur'); box.innerHTML = ''; const N = G.cards, o = order(G.dealer, G.n);
+        if (G.stage === 'bid') {
+          const f = forbidFor(G.bids, N, G.dealer, G.n), all = G.bids.every(b => b != null), s = sum(G.bids);
+          $('sum').textContent = `Bids ${s} / ${N}`; $('sum').className = 'pill' + (all ? ' ok' : '');
+          box.innerHTML = `<div class="row" style="justify-content:space-between"><h3>1 · Bids</h3><span class="mut" style="font-size:.78rem">Tap each player's number</span></div>`;
+          o.forEach((i, k) => {
+            const r = document.createElement('div'); r.className = 'pr' + (G.bids[i] != null ? ' ok' : ''); r.innerHTML = `<div class="h"><span class="av">${AV[i]}</span><b>${esc(G.names[i])}${k === G.n - 1 ? '<span class="tag">dealer · last</span>' : ''}</b><span class="pts mut">${G.bids[i] == null ? '—' : 'bid ' + G.bids[i]}</span></div>`;
+            r.appendChild(chips(G.bids[i], N, f.i === i ? f.v : -1, v => { G.bids[i] = v; const f2 = forbidFor(G.bids, N, G.dealer, G.n); if (G.bids[f2.i] === f2.v && f2.i !== i) { G.bids[f2.i] = null; toast(G.names[f2.i] + "'s bid reset — not allowed now") } save(); draw() })); box.appendChild(r)
+          });
+          const a = document.createElement('div'); a.className = 'row'; a.innerHTML = `<button id="lk" style="flex:1" ${all ? '' : 'disabled'}>Bids done → enter tricks</button><button class="g" id="cl">Clear</button>`; box.appendChild(a);
+          $('lk').onclick = () => { G.won = [...G.bids]; G.stage = 'won'; save(); draw() }; $('cl').onclick = () => { G.bids = Array(G.n).fill(null); save(); draw() }
+        }
+        else {
+          const s = sum(G.won), ok = s === N; $('sum').textContent = `Tricks ${s} / ${N}`; $('sum').className = 'pill ' + (ok ? 'ok' : 'bad');
+          box.innerHTML = `<div class="row" style="justify-content:space-between"><h3>2 · Tricks won</h3><span class="mut" style="font-size:.78rem">Pre-filled with bids — fix any miss</span></div>`;
+          o.forEach(i => {
+            const r = document.createElement('div'); r.className = 'pr'; const p = pts(G.bids[i], G.won[i]); r.innerHTML = `<div class="h"><span class="av">${AV[i]}</span><b>${esc(G.names[i])}<span class="tag">bid ${G.bids[i]}</span></b><span class="pts ${p >= 0 ? 'p' : 'm'}">${fmt(p)} pts</span></div>`;
+            r.appendChild(chips(G.won[i], N, -1, v => { G.won[i] = v; save(); draw() })); box.appendChild(r)
+          });
+          const a = document.createElement('div'); a.className = 'row'; a.innerHTML = `<button id="sv" style="flex:1" ${ok ? '' : 'disabled'}>${ok ? 'Save round ✓' : (s < N ? (N - s) + ' more trick(s) to assign' : (s - N) + ' too many tricks')}</button><button class="g" id="eb">Edit bids</button>`; box.appendChild(a);
+          $('sv').onclick = saveRound; $('eb').onclick = () => { G.stage = 'bid'; save(); draw() }
+        }
+        board()
+      }
+      function saveRound() {
+        G.rounds.push({ round: G.round, cards: G.cards, dealer: G.dealer, dir: G.dir, last: G.last, bids: [...G.bids], won: [...G.won] }); const last = G.last;
+        if (last) { save(); return ask('Final round saved 🎉', 'That completes the full cycle. Show the winner?', [['Show winner', () => { G.finished = true; save(); results() }], ['Keep playing', () => { next(); show() }]]) }
+        next(); show(); toast('Round saved')
+      }
+      function next() { G.cards += G.dir; G.last = G.dir === -1 && G.cards <= 1; if (G.dir === 1 && G.cards >= G.max) G.dir = -1; else if (G.dir === -1 && G.cards <= 1) G.dir = 1; G.round++; G.dealer = (G.dealer + 1) % G.n; G.bids = Array(G.n).fill(null); G.won = null; G.stage = 'bid'; save() }
+      function board() {
+        const hide = G.hide;
+        if (hide) { $('rkh').textContent = 'Leaderboard 🔒'; $('rk').innerHTML = `<div class="mut" style="text-align:center;padding:12px;line-height:1.5">🎭 Totals &amp; ranking are a secret until the final reveal<br><small>${G.rounds.length} round${G.rounds.length === 1 ? '' : 's'} saved — anyone could still win!</small></div>` }
+        else {
+          $('rkh').textContent = 'Leaderboard'; const t = G.names.map((_, i) => ({ i, t: tot(i) })).sort((a, b) => b.t - a.t); let rk = 0;
+          $('rk').innerHTML = t.map((p, k) => { if (k && t[k - 1].t !== p.t) rk = k; return `<div class="rank${rk === 0 && G.rounds.length ? ' first' : ''}"><b style="width:1.5em">${rk === 0 && G.rounds.length ? '👑' : rk + 1}</b><span class="av s">${AV[p.i]}</span><span class="n">${esc(G.names[p.i])}<small>${hit(p.i)}/${G.rounds.length} exact bids</small></span><b class="t ${p.t < 0 ? 'm' : ''}">${p.t}</b></div>` }).join('')
+        }
+        const cell = (r, i) => { const p = pts(r.bids[i], r.won[i]); return `<td class="${p >= 0 ? 'p' : 'm'}">${fmt(p)}<small>${r.bids[i]}/${r.won[i]}</small></td>` };
+        $('tb').innerHTML = `<thead><tr><th>#</th><th>🃏</th>${G.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${G.rounds.map((r, k) => `<tr class="e" data-k="${k}"><td>${k + 1}</td><td>${r.cards}</td>${G.names.map((_, i) => cell(r, i)).join('')}</tr>`).join('') || `<tr><td colspan="${G.n + 2}" class="mut" style="padding:16px">No rounds yet</td></tr>`}</tbody>${hide ? `<tfoot><tr><td colspan="2">Σ</td>${G.names.map(() => '<td>🔒</td>').join('')}</tr></tfoot>` : `<tfoot><tr><td colspan="2">Σ</td>${G.names.map((_, i) => `<td>${tot(i)}</td>`).join('')}</tr></tfoot>`}`;
+        $('tb').querySelectorAll('tr.e').forEach(r => r.onclick = () => editRound(+r.dataset.k)); $('el').disabled = !G.rounds.length
+      }
+      $('el').onclick = () => G.rounds.length && editRound(G.rounds.length - 1);
+      /* ---------- edit any round ---------- */
+      function editRound(k) { const r = G.rounds[k]; edit = { k, bids: [...r.bids], won: [...r.won], cards: r.cards, dealer: r.dealer }; drawEdit(); $('ov').hidden = false }
+      function drawEdit() {
+        const b = $('ovb'), E = edit, N = E.cards, o = order(E.dealer, G.n), sb = sum(E.bids), sw = sum(E.won), ok = sw === N, last = E.k === G.rounds.length - 1;
+        b.innerHTML = `<h2 class="gt">Edit round ${E.k + 1} <small class="mut" style="font-family:Inter;font-size:.8rem">· ${N} cards</small></h2><div class="row" style="flex-wrap:wrap"><span class="pill ${sb === N ? 'bad' : 'ok'}">Bids ${sb} / ${N}${sb === N ? ' (not allowed in real game)' : ''}</span><span class="pill ${ok ? 'ok' : 'bad'}">Tricks ${sw} / ${N}</span></div><div id="er" style="display:grid;gap:10px"></div>
+  <button id="es" ${ok ? '' : 'disabled'}>Save changes</button><div class="row"><button class="g" id="ec" style="flex:1">Cancel</button>${last ? '<button class="danger" id="re" style="flex:1">↩ Redo this round</button>' : ''}</div>`;
+        o.forEach(i => {
+          const r = document.createElement('div'); r.className = 'pr'; const p = pts(E.bids[i], E.won[i]); r.innerHTML = `<div class="h"><span class="av">${AV[i]}</span><b>${esc(G.names[i])}</b><span class="pts ${p >= 0 ? 'p' : 'm'}">${fmt(p)} pts</span></div><div class="mut" style="font-size:.72rem;margin:0 0 4px">Bid</div>`;
+          r.appendChild(chips(E.bids[i], N, -1, v => { E.bids[i] = v; drawEdit() })); const l = document.createElement('div'); l.className = 'mut'; l.style.cssText = 'font-size:.72rem;margin:8px 0 4px'; l.textContent = 'Tricks won'; r.appendChild(l); r.appendChild(chips(E.won[i], N, -1, v => { E.won[i] = v; drawEdit() })); $('er').appendChild(r)
+        });
+        $('ec').onclick = () => $('ov').hidden = true; $('es').onclick = () => { G.rounds[E.k].bids = E.bids; G.rounds[E.k].won = E.won; save(); $('ov').hidden = true; draw(); toast('Round updated — totals recalculated') };
+        if ($('re')) $('re').onclick = () => { const r = G.rounds.pop(); Object.assign(G, { round: r.round, cards: r.cards, dealer: r.dealer, dir: r.dir, last: r.last, bids: [...r.bids], won: [...r.won], stage: 'won' }); save(); $('ov').hidden = true; show(); toast('Round re-opened — fix the numbers and save again') }
+      }
+      function ask(title, text, btns) { const b = $('ovb'); b.innerHTML = `<h2>${title}</h2><div class="mut">${text}</div>` + btns.map((x, i) => `<button class="${i ? 'g' : ''}" data-i="${i}">${x[0]}</button>`).join(''); $('ov').hidden = false; b.querySelectorAll('button').forEach(x => x.onclick = () => { $('ov').hidden = true; btns[+x.dataset.i][1]() }) }
+      /* ---------- menu / results ---------- */
+      $('mn').onclick = () => ask('Menu', 'Your game is saved automatically.', [['▶ Resume', () => { }], [G.hide ? '👁 Show totals (turn off suspense)' : '🎭 Hide totals (suspense mode)', () => { G.hide = !G.hide; save(); draw() }], ['🏠 Back to start', () => { save(); home() }], ['📖 Scoring rules', rules]]);
+      function rules() { $('ovb').innerHTML = `<h2 class="gt">Scoring rules</h2><div style="text-align:left;line-height:1.55;font-size:.92rem">✅ Exact bid = <b>bid + 10</b><br>❌ Missed = <b>− your bid</b><br>Bid 0 but won tricks → <b>− tricks won</b><br><br>The dealer bids last and cannot make the total bids equal the number of cards.<br>Trump rotates ♠ Kali → ♦ Charkat → ♣ Fuli → ♥ Lali. Rounds go up to your max cards and back down to 1.</div><button id="ok">Got it</button>`; $('ov').hidden = false; $('ok').onclick = () => $('ov').hidden = true }
+      $('fin').onclick = () => ask('Finish match?', 'The winner is decided by the scores of the rounds saved so far.', [['🏁 Show winner', () => { G.finished = true; save(); results() }], ['Cancel', () => { }]]);
+      let revealed = false;
+      function drum() {
+        $('home').hidden = true; $('game').hidden = false; draw(); const R = G.rounds.length;
+        $('ovb').innerHTML = `<img class="mimg" src="../img/think.webp" alt=""><h2 class="gt" style="text-align:center">Ready for the result?</h2><div class="mut" style="text-align:center">${R} round${R === 1 ? '' : 's'} played — gather everyone round! 🥁</div><button id="rv">🥁 Reveal the winner</button><button class="g" id="bk2">Back to game</button>`; $('ov').hidden = false;
+        $('bk2').onclick = () => { G.finished = false; save(); show() };
+        $('rv').onclick = () => { let c = 3; $('ovb').innerHTML = '<div class="gt" id="cd" style="font-family:var(--hd);font-size:6rem;text-align:center">3</div>'; const t = setInterval(() => { c--; if (c < 1) { clearInterval(t); revealed = true; results() } else $('cd').textContent = c }, 800) }
+      }
+      function results() {
+        if (G.hide && !revealed) return drum(); $('home').hidden = true; $('game').hidden = false; const R = G.rounds.length, rk = G.names.map((n, i) => ({ i, n, t: tot(i), h: hit(i) })).sort((a, b) => b.t - a.t); rk.forEach((p, k) => p.r = k && rk[k - 1].t === p.t ? rk[k - 1].r : k + 1);
+        const win = rk.filter(p => p.r === 1).map(p => esc(p.n)).join(' & '), o3 = [rk[1], rk[0], rk[2]].filter(Boolean);
+        $('ovb').innerHTML = `<img class="mimg" src="../img/thumbs.webp" alt=""><div class="mut" style="text-align:center">Winner</div><h1 class="gt" style="text-align:center;font-size:2.3rem;margin-top:-6px">${win}</h1><div class="mut" style="text-align:center">after ${R} round${R === 1 ? '' : 's'}</div>` +
+          `<div class="pod">${o3.map(p => `<div class="${p.r === 1 ? 'p1' : p.r === 2 ? 'p2' : 'p3'} rv" style="animation-delay:${p.r === 1 ? 1.2 : p.r === 2 ? .6 : 0}s"><span class="av">${AV[p.i]}</span>${esc(p.n)}<b>${p.t}</b></div>`).join('')}</div>` +
+          `<div style="display:grid;gap:6px">${rk.map((p, k) => `<div class="rank rv" style="animation-delay:${(rk.length - 1 - k) * .35 + 1.4}s"><b style="width:1.5em">${p.r}</b><span class="av s">${AV[p.i]}</span><span class="n">${esc(p.n)}<small>${p.h}/${R} exact bids</small></span><b class="t ${p.t < 0 ? 'm' : ''}">${p.t}</b></div>`).join('')}</div>` +
+          `<div class="tw"><table><thead><tr><th>#</th>${G.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${G.rounds.map((r, k) => `<tr><td>${k + 1}</td>${G.names.map((_, i) => { const p = pts(r.bids[i], r.won[i]); return `<td class="${p >= 0 ? 'p' : 'm'}">${fmt(p)}</td>` }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Σ</td>${G.names.map((_, i) => `<td>${tot(i)}</td>`).join('')}</tr></tfoot></table></div>` +
+          `<button id="nw">🔁 New game, same players</button><div class="row"><button class="g" id="bk" style="flex:1">Back to game</button><button class="g" id="hm" style="flex:1">🏠 Home</button></div>`;
+        $('ov').hidden = false; $('nw').onclick = () => { const g = G; G = { id: Date.now(), names: g.names, n: g.n, start: g.start, max: g.max, hide: g.hide, cards: g.start, dir: g.start >= g.max ? -1 : 1, last: g.start <= 1 && g.start >= g.max, round: 1, dealer: g.n - 1, rounds: [], bids: Array(g.n).fill(null), won: null, stage: 'bid', finished: false }; save(); show() };
+        $('bk').onclick = () => { G.finished = false; save(); show() }; $('hm').onclick = home; confetti(); draw()
+      }
+      document.querySelectorAll('.thb').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.th === 'light' ? 'dark' : 'light'; document.documentElement.dataset.th = t; localStorage.setItem('kachuful_ui', t) });
+      names(); home();
+    </script>
+</body>
+
+</html>
