@@ -663,7 +663,7 @@
       accent-color: #f2a81d
     }
   </style>
-  <script>document.documentElement.dataset.th = localStorage.getItem('kachuful_ui') || localStorage.getItem('kscore_theme') || 'light'</script>
+  <script>(() => { let t = 'light'; try { t = localStorage.getItem('kachuful_ui') || localStorage.getItem('kscore_theme') || 'light' } catch { } document.documentElement.dataset.th = t; document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#fff9f1' : '#170510' })()</script>
 </head>
 
 <body>
@@ -674,18 +674,19 @@
       <div class="panel">
         <div class="row" style="justify-content:space-between">
           <h2 class="gt" style="font-size:1.7rem">Score Keeper</h2><span class="row"><button class="g ib thb"
-              title="Light / dark theme">🌗</button><a href="../"
+              title="Light / dark theme" aria-label="Toggle light / dark theme">🌗</button><a href="../"
               style="color:var(--gold);font-size:.85rem;text-decoration:none">← Home</a></span>
         </div>
         <div class="mut" style="font-size:.85rem;margin-top:-6px">Playing with real cards? Track bids and points here.
         </div>
-        <div class="row"><b style="flex:1">Players</b><button class="g ib" id="pm">−</button><b id="pn"
-            style="width:1.6em;text-align:center;font-size:1.2rem">4</b><button class="g ib" id="pp">＋</button></div>
+        <div class="row"><b style="flex:1">Players</b><button class="g ib" id="pm" aria-label="Remove a player">−</button><b id="pn"
+            style="width:1.6em;text-align:center;font-size:1.2rem" aria-live="polite">4</b><button class="g ib" id="pp" aria-label="Add a player">＋</button></div>
         <div class="names" id="names"></div>
         <div class="grid3"><label>Start cards<input id="sc" type="number" inputmode="numeric" min="1"
               value="1"></label><label>Max cards<input id="mc" type="number" inputmode="numeric" min="1"
               value="7"></label><label style="align-self:end"><button id="go" style="width:100%">Start
               ▶</button></label></div>
+        <div class="mut" id="info" style="font-size:.8rem;margin-top:-4px" aria-live="polite"></div>
         <label class="row" style="font-size:.88rem;cursor:pointer"><input type="checkbox" id="hide" checked> 🎭 Suspense
           mode — hide totals &amp; ranking until the end</label>
         <div id="err" style="color:var(--ruby);font-size:.85rem;min-height:1.2em"></div>
@@ -700,7 +701,7 @@
   <main id="game" class="wrap" hidden>
     <div class="top">
       <div class="brand"><img src="../img/logo.webp" alt=""><b class="gt">Score Keeper</b></div>
-      <div class="row"><button class="g ib thb" title="Light / dark theme">🌗</button><button class="g sm" id="mn">☰
+      <div class="row"><button class="g ib thb" title="Light / dark theme" aria-label="Toggle light / dark theme">🌗</button><button class="g sm" id="mn">☰
           Menu</button></div>
     </div>
     <div class="layout">
@@ -735,7 +736,7 @@
     </div>
   </main>
   <div id="ov" class="ov" hidden>
-    <div class="panel" id="ovb"></div>
+    <div class="panel" id="ovb" role="dialog" aria-modal="true" tabindex="-1"></div>
   </div>
   <script>
       const $ = i => document.getElementById(i), SU = ['♠', '♦', '♣', '♥'], NM = ['Kali', 'Charkat', 'Fuli', 'Lali'], 
@@ -757,25 +758,39 @@
       const fmt = v => v > 0 ? '+' + v : '' + v;
       function confetti() { if (!document.body.animate) return; const c = ['#ffd36b', '#ff6b7a', '#43e3c6', '#fff3dc', '#f2a81d']; for (let i = 0; i < 80; i++) { const e = document.createElement('div'); e.className = 'cf'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % 5]; document.body.appendChild(e); e.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 40}px) rotate(${Math.random() * 720}deg)` }], { duration: 2200 + Math.random() * 1800, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => e.remove() } }
       /* ---------- home ---------- */
-      function names() { const box = $('names'), old = [...box.querySelectorAll('input')].map(i => i.value); box.innerHTML = ''; for (let i = 0; i < np; i++) { const x = document.createElement('input'); x.maxLength = 14; x.placeholder = 'Player ' + (i + 1); x.value = old[i] || ''; box.appendChild(x) } $('pn').textContent = np }
-      $('pm').onclick = () => { if (np > 3) { np--; names() } }; $('pp').onclick = () => { if (np < 20)np++; names() } ;
+      function names() {
+        const box = $('names'), old = [...box.querySelectorAll('input')].map(i => i.value); box.innerHTML = '';
+        for (let i = 0; i < np; i++) {
+          const x = document.createElement('input'); x.maxLength = 14; x.placeholder = 'Player ' + (i + 1); x.setAttribute('aria-label', 'Player ' + (i + 1) + ' name'); x.enterKeyHint = i < np - 1 ? 'next' : 'go'; x.value = old[i] || '';
+          x.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); const nx = box.querySelectorAll('input')[i + 1]; nx ? nx.focus() : $('go').click() };
+          box.appendChild(x)
+        }
+        $('pn').textContent = np; $('pm').disabled = np <= 3; $('pp').disabled = np >= MAXP; info()
+      }
+      const MAXP = 20, deckMax = n => Math.floor(52 / n), plan = (s, m) => s <= m ? 2 * m - s : 0;
+      function info() {
+        const s = parseInt($('sc').value), m = parseInt($('mc').value), cap = deckMax(np); $('mc').max = cap; $('sc').max = cap;
+        $('info').textContent = s >= 1 && m >= 1 && s <= m && m <= cap ? `${plan(s, m)} round${plan(s, m) === 1 ? '' : 's'}: ${m === 1 ? '1 card' : (s < m ? s + ' → ' : '') + m + ' → 1 cards'} · up to ${cap} possible with ${np} players` : `Max ${cap} cards each with ${np} players (52-card deck)`
+      }
+      $('sc').oninput = $('mc').oninput = info;
+      $('pm').onclick = () => { if (np > 3) { np--; names() } }; $('pp').onclick = () => { if (np < MAXP) { np++; names() } };
       function home() {
         revealed = false; $('home').hidden = false; $('game').hidden = true; $('ov').hidden = true; const a = all().sort((x, y) => y.updated - x.updated), act = a.find(g => !g.finished);
         $('resume').hidden = !act; if (act) { $('resume').innerHTML = `<div class="row" style="justify-content:space-between"><div><h3>Game in progress</h3><div class="mut" style="font-size:.82rem">Round ${act.round} · ${act.names.map(esc).join(', ')}</div></div><button id="rs">Resume ▶</button></div>`; $('rs').onclick = () => open(act.id) }
         $('hist').hidden = !a.length; $('hl').innerHTML = ''; a.forEach(g => {
           const t = g.names.map((_, i) => g.rounds.reduce((s, r) => s + pts(r.bids[i], r.won[i]), 0)), m = Math.max(...t), d = document.createElement('div'); d.className = 'hitem';
           d.innerHTML = `<div><div class="mut" style="font-size:.72rem">${new Date(g.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div><b>${g.n} players</b> · ${g.finished ? '🏆 ' + esc(g.names[t.indexOf(m)]) + ' (' + m + ')' : '⏳ round ' + g.round}</div><button class="g sm" aria-label="Delete">✕</button>`;
-          d.onclick = () => open(g.id); d.querySelector('button').onclick = e => { e.stopPropagation(); if (confirm('Delete this match?')) { put(all().filter(x => x.id !== g.id)); home() } }; $('hl').appendChild(d)
+          d.tabIndex = 0; d.onclick = () => open(g.id); d.onkeydown = e => { if (e.target === d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.id) } }; d.querySelector('button').onclick = e => { e.stopPropagation(); if (confirm('Delete this match?')) { put(all().filter(x => x.id !== g.id)); home() } }; $('hl').appendChild(d)
         })
       }
       $('go').onclick = () => {
         const nm = [...$('names').querySelectorAll('input')].map((x, i) => x.value.trim() || 'P' + (i + 1)), s = parseInt($('sc').value), m = parseInt($('mc').value);
-        if (!(s >= 1 && m >= 1)) return $('err').textContent = 'Card counts must be at least 1.'; if (new Set(nm.map(x => x.toLowerCase())).size !== nm.length) return $('err').textContent = 'Each player needs a different name.'; $('err').textContent = '';
+        if (!(s >= 1 && m >= 1)) return $('err').textContent = 'Card counts must be at least 1.'; if (s > m) return $('err').textContent = 'Start cards cannot be more than max cards.'; if (m > deckMax(nm.length)) return $('err').textContent = `With ${nm.length} players the max is ${deckMax(nm.length)} cards each.`; if (new Set(nm.map(x => x.toLowerCase())).size !== nm.length) return $('err').textContent = 'Each player needs a different name.'; $('err').textContent = '';
         G = { id: Date.now(), names: nm, n: nm.length, start: s, max: m, hide: $('hide').checked, cards: s, dir: s >= m ? -1 : 1, last: s <= 1 && s >= m, round: 1, dealer: nm.length - 1, rounds: [], bids: Array(nm.length).fill(null), won: null, stage: 'bid', finished: false }; save(); show()
       };
       function open(id) { G = all().find(g => g.id === id); if (!G) return; G.finished ? results() : show() }
       /* ---------- chips ---------- */
-      function chips(sel, N, forbid, cb) { const d = document.createElement('div'); d.className = 'chips'; for (let v = 0; v <= N; v++) { const b = document.createElement('button'); b.className = 'chip' + (sel === v ? ' sel' : ''); b.textContent = v; b.disabled = v === forbid; b.onclick = () => { vib(12); cb(v) }; d.appendChild(b) } return d }
+      function chips(sel, N, forbid, cb) { const d = document.createElement('div'); d.className = 'chips'; for (let v = 0; v <= N; v++) { const b = document.createElement('button'); b.className = 'chip' + (sel === v ? ' sel' : ''); b.textContent = v; b.disabled = v === forbid; b.setAttribute('aria-pressed', sel === v); if (v === forbid) b.title = 'Not allowed: total bids cannot equal the cards dealt'; b.onclick = () => { vib(12); cb(v) }; d.appendChild(b) } return d }
       function forbidFor(bids, N, dealer, n) { const o = order(dealer, n), last = o[n - 1]; if (o.slice(0, -1).some(i => bids[i] == null)) return { i: last, v: -1 }; return { i: last, v: N - sum(o.slice(0, -1).map(i => bids[i])) } }
       /* ---------- game ---------- */
       function show() { revealed = false; $('home').hidden = true; $('game').hidden = false; $('ov').hidden = true; draw(); window.scrollTo(0, 0) }
@@ -807,10 +822,16 @@
       }
       function saveRound() {
         G.rounds.push({ round: G.round, cards: G.cards, dealer: G.dealer, dir: G.dir, last: G.last, bids: [...G.bids], won: [...G.won] }); const last = G.last;
-        if (last) { save(); return ask('Final round saved 🎉', 'That completes the full cycle. Show the winner?', [['Show winner', () => { G.finished = true; save(); results() }], ['Keep playing', () => { next(); show() }]]) }
-        next(); show(); toast('Round saved')
+        next(); show();
+        if (last) return ask('Final round saved 🎉', 'That completes the full cycle. Show the winner?', [['Show winner', () => { G.finished = true; save(); results() }], ['Keep playing', () => { }]]);
+        toast('Round saved')
       }
-      function next() { G.cards += G.dir; G.last = G.dir === -1 && G.cards <= 1; if (G.dir === 1 && G.cards >= G.max) G.dir = -1; else if (G.dir === -1 && G.cards <= 1) G.dir = 1; G.round++; G.dealer = (G.dealer + 1) % G.n; G.bids = Array(G.n).fill(null); G.won = null; G.stage = 'bid'; save() }
+      function next() {
+        const max = Math.max(1, G.max);
+        if (G.dir === 1 && G.cards >= max) G.dir = -1; else if (G.dir === -1 && G.cards <= 1) G.dir = 1;
+        G.cards = Math.min(max, Math.max(1, G.cards + G.dir)); G.last = G.cards === 1 && (G.dir === -1 || max === 1);
+        G.round++; G.dealer = (G.dealer + 1) % G.n; G.bids = Array(G.n).fill(null); G.won = null; G.stage = 'bid'; save()
+      }
       function board() {
         const hide = G.hide;
         if (hide) { $('rkh').textContent = 'Leaderboard 🔒'; $('rk').innerHTML = `<div class="mut" style="text-align:center;padding:12px;line-height:1.5">🎭 Totals &amp; ranking are a secret until the final reveal<br><small>${G.rounds.length} round${G.rounds.length === 1 ? '' : 's'} saved — anyone could still win!</small></div>` }
@@ -820,11 +841,11 @@
         }
         const cell = (r, i) => { const p = pts(r.bids[i], r.won[i]); return `<td class="${p >= 0 ? 'p' : 'm'}">${fmt(p)}<small>${r.bids[i]}/${r.won[i]}</small></td>` };
         $('tb').innerHTML = `<thead><tr><th>#</th><th>🃏</th>${G.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${G.rounds.map((r, k) => `<tr class="e" data-k="${k}"><td>${k + 1}</td><td>${r.cards}</td>${G.names.map((_, i) => cell(r, i)).join('')}</tr>`).join('') || `<tr><td colspan="${G.n + 2}" class="mut" style="padding:16px">No rounds yet</td></tr>`}</tbody>${hide ? `<tfoot><tr><td colspan="2">Σ</td>${G.names.map(() => '<td>🔒</td>').join('')}</tr></tfoot>` : `<tfoot><tr><td colspan="2">Σ</td>${G.names.map((_, i) => `<td>${tot(i)}</td>`).join('')}</tr></tfoot>`}`;
-        $('tb').querySelectorAll('tr.e').forEach(r => r.onclick = () => editRound(+r.dataset.k)); $('el').disabled = !G.rounds.length
+        $('tb').querySelectorAll('tr.e').forEach(r => { r.tabIndex = 0; r.setAttribute('aria-label', 'Edit round ' + (+r.dataset.k + 1)); r.onclick = () => editRound(+r.dataset.k); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editRound(+r.dataset.k) } } }); $('el').disabled = !G.rounds.length
       }
       $('el').onclick = () => G.rounds.length && editRound(G.rounds.length - 1);
       /* ---------- edit any round ---------- */
-      function editRound(k) { const r = G.rounds[k]; edit = { k, bids: [...r.bids], won: [...r.won], cards: r.cards, dealer: r.dealer }; drawEdit(); $('ov').hidden = false }
+      function editRound(k) { const r = G.rounds[k]; edit = { k, bids: [...r.bids], won: [...r.won], cards: r.cards, dealer: r.dealer }; drawEdit(); $('ov').hidden = false; dismissible = true }
       function drawEdit() {
         const b = $('ovb'), E = edit, N = E.cards, o = order(E.dealer, G.n), sb = sum(E.bids), sw = sum(E.won), ok = sw === N, last = E.k === G.rounds.length - 1;
         b.innerHTML = `<h2 class="gt">Edit round ${E.k + 1} <small class="mut" style="font-family:Inter;font-size:.8rem">· ${N} cards</small></h2><div class="row" style="flex-wrap:wrap"><span class="pill ${sb === N ? 'bad' : 'ok'}">Bids ${sb} / ${N}${sb === N ? ' (not allowed in real game)' : ''}</span><span class="pill ${ok ? 'ok' : 'bad'}">Tricks ${sw} / ${N}</span></div><div id="er" style="display:grid;gap:10px"></div>
@@ -836,20 +857,23 @@
         $('ec').onclick = () => $('ov').hidden = true; $('es').onclick = () => { G.rounds[E.k].bids = E.bids; G.rounds[E.k].won = E.won; save(); $('ov').hidden = true; draw(); toast('Round updated — totals recalculated') };
         if ($('re')) $('re').onclick = () => { const r = G.rounds.pop(); Object.assign(G, { round: r.round, cards: r.cards, dealer: r.dealer, dir: r.dir, last: r.last, bids: [...r.bids], won: [...r.won], stage: 'won' }); save(); $('ov').hidden = true; show(); toast('Round re-opened — fix the numbers and save again') }
       }
-      function ask(title, text, btns) { const b = $('ovb'); b.innerHTML = `<h2>${title}</h2><div class="mut">${text}</div>` + btns.map((x, i) => `<button class="${i ? 'g' : ''}" data-i="${i}">${x[0]}</button>`).join(''); $('ov').hidden = false; b.querySelectorAll('button').forEach(x => x.onclick = () => { $('ov').hidden = true; btns[+x.dataset.i][1]() }) }
+      let dismissible = false;
+      new MutationObserver(() => { if (!$('ov').hidden) { $('ovb').focus({ preventScroll: true }); $('ov').scrollTop = 0 } else dismissible = false }).observe($('ov'), { attributes: true, attributeFilter: ['hidden'] });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && dismissible && !$('ov').hidden) { e.preventDefault(); $('ov').hidden = true } });
+      function ask(title, text, btns) { dismissible = true; const b = $('ovb'); b.innerHTML = `<h2>${title}</h2><div class="mut">${text}</div>` + btns.map((x, i) => `<button class="${i ? 'g' : ''}" data-i="${i}">${x[0]}</button>`).join(''); b.setAttribute('aria-label', b.querySelector('h2').textContent); $('ov').hidden = false; b.querySelectorAll('button').forEach(x => x.onclick = () => { $('ov').hidden = true; btns[+x.dataset.i][1]() }); (b.querySelector('button') || b).focus() }
       /* ---------- menu / results ---------- */
       $('mn').onclick = () => ask('Menu', 'Your game is saved automatically.', [['▶ Resume', () => { }], [G.hide ? '👁 Show totals (turn off suspense)' : '🎭 Hide totals (suspense mode)', () => { G.hide = !G.hide; save(); draw() }], ['🏠 Back to start', () => { save(); home() }], ['📖 Scoring rules', rules]]);
-      function rules() { $('ovb').innerHTML = `<h2 class="gt">Scoring rules</h2><div style="text-align:left;line-height:1.55;font-size:.92rem">✅ Exact bid = <b>bid + 10</b><br>❌ Missed = <b>− your bid</b><br>Bid 0 but won tricks → <b>− tricks won</b><br><br>The dealer bids last and cannot make the total bids equal the number of cards.<br>Trump rotates ♠ Kali → ♦ Charkat → ♣ Fuli → ♥ Lali. Rounds go up to your max cards and back down to 1.</div><button id="ok">Got it</button>`; $('ov').hidden = false; $('ok').onclick = () => $('ov').hidden = true }
+      function rules() { $('ovb').innerHTML = `<h2 class="gt">Scoring rules</h2><div style="text-align:left;line-height:1.55;font-size:.92rem">✅ Exact bid = <b>bid + 10</b><br>❌ Missed = <b>− your bid</b><br>Bid 0 but won tricks → <b>− tricks won</b><br><br>The dealer bids last and cannot make the total bids equal the number of cards.<br>Trump rotates ♠ Kali → ♦ Charkat → ♣ Fuli → ♥ Lali. Rounds go up to your max cards and back down to 1.</div><button id="ok">Got it</button>`; $('ov').hidden = false; dismissible = true; $('ok').onclick = () => $('ov').hidden = true }
       $('fin').onclick = () => ask('Finish match?', 'The winner is decided by the scores of the rounds saved so far.', [['🏁 Show winner', () => { G.finished = true; save(); results() }], ['Cancel', () => { }]]);
       let revealed = false;
       function drum() {
-        $('home').hidden = true; $('game').hidden = false; draw(); const R = G.rounds.length;
+        dismissible = false; $('home').hidden = true; $('game').hidden = false; draw(); const R = G.rounds.length;
         $('ovb').innerHTML = `<img class="mimg" src="../img/think.webp" alt=""><h2 class="gt" style="text-align:center">Ready for the result?</h2><div class="mut" style="text-align:center">${R} round${R === 1 ? '' : 's'} played — gather everyone round! 🥁</div><button id="rv">🥁 Reveal the winner</button><button class="g" id="bk2">Back to game</button>`; $('ov').hidden = false;
         $('bk2').onclick = () => { G.finished = false; save(); show() };
         $('rv').onclick = () => { let c = 3; $('ovb').innerHTML = '<div class="gt" id="cd" style="font-family:var(--hd);font-size:6rem;text-align:center">3</div>'; const t = setInterval(() => { c--; if (c < 1) { clearInterval(t); revealed = true; results() } else $('cd').textContent = c }, 800) }
       }
       function results() {
-        if (G.hide && !revealed) return drum(); $('home').hidden = true; $('game').hidden = false; const R = G.rounds.length, rk = G.names.map((n, i) => ({ i, n, t: tot(i), h: hit(i) })).sort((a, b) => b.t - a.t); rk.forEach((p, k) => p.r = k && rk[k - 1].t === p.t ? rk[k - 1].r : k + 1);
+        if (G.hide && !revealed) return drum(); dismissible = false; $('home').hidden = true; $('game').hidden = false; const R = G.rounds.length, rk = G.names.map((n, i) => ({ i, n, t: tot(i), h: hit(i) })).sort((a, b) => b.t - a.t); rk.forEach((p, k) => p.r = k && rk[k - 1].t === p.t ? rk[k - 1].r : k + 1);
         const win = rk.filter(p => p.r === 1).map(p => esc(p.n)).join(' & '), o3 = [rk[1], rk[0], rk[2]].filter(Boolean);
         $('ovb').innerHTML = `<img class="mimg" src="../img/thumbs.webp" alt=""><div class="mut" style="text-align:center">Winner</div><h1 class="gt" style="text-align:center;font-size:2.3rem;margin-top:-6px">${win}</h1><div class="mut" style="text-align:center">after ${R} round${R === 1 ? '' : 's'}</div>` +
           `<div class="pod">${o3.map(p => `<div class="${p.r === 1 ? 'p1' : p.r === 2 ? 'p2' : 'p3'} rv" style="animation-delay:${p.r === 1 ? 1.2 : p.r === 2 ? .6 : 0}s"><span class="av">${AV[p.i]}</span>${esc(p.n)}<b>${p.t}</b></div>`).join('')}</div>` +
@@ -859,7 +883,10 @@
         $('ov').hidden = false; $('nw').onclick = () => { const g = G; G = { id: Date.now(), names: g.names, n: g.n, start: g.start, max: g.max, hide: g.hide, cards: g.start, dir: g.start >= g.max ? -1 : 1, last: g.start <= 1 && g.start >= g.max, round: 1, dealer: g.n - 1, rounds: [], bids: Array(g.n).fill(null), won: null, stage: 'bid', finished: false }; save(); show() };
         $('bk').onclick = () => { G.finished = false; save(); show() }; $('hm').onclick = home; confetti(); draw()
       }
-      document.querySelectorAll('.thb').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.th === 'light' ? 'dark' : 'light'; document.documentElement.dataset.th = t; localStorage.setItem('kachuful_ui', t) });
+      document.querySelectorAll('.thb').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.th === 'light' ? 'dark' : 'light'; document.documentElement.dataset.th = t; document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#fff9f1' : '#170510'; try { localStorage.setItem('kachuful_ui', t) } catch { } });
+      let lock = null;
+      async function wake() { try { if (!$('game').hidden && document.visibilityState === 'visible' && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.onrelease = () => { lock = null } } else if ($('game').hidden && lock) { lock.release() } } catch { } }
+      new MutationObserver(wake).observe($('game'), { attributes: true, attributeFilter: ['hidden'] }); document.addEventListener('visibilitychange', wake);
       names(); home();
     </script>
 </body>
