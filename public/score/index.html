@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff9f1">
+<script>document.documentElement.dataset.sk=localStorage.getItem('kscore_sk')||'cream'</script>
+<title>Kachuful — Score Keeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/hero.css"><link rel="stylesheet" href="css/themes.css">
+</head><body>
+<div id="fl" aria-hidden="true"></div>
+<main id="home" class="wrap home">
+  <img class="hero-img" src="../img/logo.webp" alt="Kachuful">
+  <div style="display:grid;gap:14px">
+    <div class="panel" id="resume" hidden></div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h2 class="gt" style="font-size:1.7rem">Score Keeper</h2><span class="row"><button class="g ib" data-x="pal" title="Themes">🎨</button><a href="../" style="color:var(--gold);font-size:.85rem;text-decoration:none">← Home</a></span></div>
+      <div class="mut" style="font-size:.85rem;margin-top:-6px">Playing with real cards? Track bids and points here — up to 20 players.</div>
+      <div class="row"><b style="flex:1">Players</b><button class="g ib" id="pm">−</button><b id="pn" style="width:1.6em;text-align:center;font-size:1.2rem">4</b><button class="g ib" id="pp">＋</button></div>
+      <div class="names" id="names"></div>
+      <div class="grid3"><label>Start cards<input id="sc" type="number" inputmode="numeric" min="1" value="1"></label><label>Max cards<input id="mc" type="number" inputmode="numeric" min="1" value="7"></label><label style="align-self:end"><button id="go" style="width:100%">Start ▶</button></label></div>
+      <div class="deckpill"><span class="pill" id="deckinfo"></span><span class="pill" id="cycleinfo"></span></div>
+      <label class="row" style="font-size:.88rem;cursor:pointer"><input type="checkbox" id="hide" checked> 🎭 Suspense mode — hide totals &amp; ranking until the end</label>
+      <div id="err" style="color:var(--bad);font-size:.85rem;min-height:1.2em"></div>
+    </div>
+    <div class="panel" id="hist" hidden><h3>Match history</h3><div id="hl" style="display:grid;gap:8px"></div></div>
+    <a href="../classic/" class="mut" style="text-align:center;font-size:.8rem">Open the classic scoreboard</a>
+  </div>
+</main>
+<main id="game" class="wrap" hidden>
+  <div class="top"><div class="brand"><img src="../img/logo.webp" alt=""><b class="gt">Score Keeper</b></div><div class="row"><button class="g ib" data-x="pal" title="Themes">🎨</button><button class="g sm" id="mn">☰ Menu</button></div></div>
+  <div class="layout">
+    <div class="col">
+      <div class="panel hero">
+        <div class="tcard" id="tcard"></div>
+        <div class="hinfo"><div class="badge" id="rb"></div><div class="minis" id="minis"></div><div class="dealer">Dealer: <b id="dn"></b></div><div class="row" style="flex-wrap:wrap"><span class="pill" id="sum"></span><span class="pill" id="dk"></span></div></div>
+        <div class="ring" id="ring"></div><img class="smas" id="smas" src="../img/think.webp" alt="">
+      </div>
+      <div class="panel" id="cur"></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3 id="rkh">Leaderboard</h3><div id="rk" style="display:grid;gap:6px"></div></div>
+      <div class="panel"><div class="row" style="justify-content:space-between"><h3>Rounds <small class="mut" style="font-family:Inter;font-weight:400;font-size:.7rem">tap a row to edit</small></h3><button class="g sm" id="el">✏️ Edit last round</button></div><div class="tw"><table id="tb"></table></div>
+        <button class="danger" id="fin">🏁 Finish match &amp; show winner</button></div>
+    </div>
+  </div>
+</main>
+<div id="thm" class="pop" hidden></div>
+<div id="ov" class="ov" hidden><div class="panel" id="ovb"></div></div>
+<script type="module" src="js/main.js"></script>
+</body></html>

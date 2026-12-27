@@ -1,0 +1,15 @@
+/* Score Keeper — round hero card, progress ring, floating suits, streaks */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;position:relative;overflow:hidden}
+.tcard{width:74px;height:104px;border-radius:12px;background:linear-gradient(160deg,#fffdf6,#f1e9d6);color:#1d1424;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;font-family:var(--hd);font-weight:800;border:1px solid #d9cfb4}
+.tcard.r{color:#c0172e}.tcard .s{font-size:3rem;line-height:1}.tcard .k{position:absolute;left:6px;top:4px;font-size:.8rem;line-height:1}.tcard .k2{position:absolute;right:6px;bottom:4px;font-size:.8rem;line-height:1;transform:rotate(180deg)}
+.tcard small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--grad);color:var(--btnink);font-size:.62rem;padding:1px 8px;border-radius:99px;white-space:nowrap;letter-spacing:.05em}
+.tcard.flip{animation:tflip .7s}@keyframes tflip{from{transform:rotateY(90deg) scale(.8);opacity:.3}to{transform:none;opacity:1}}
+.hinfo{display:grid;gap:6px;min-width:0}.badge{font-family:var(--hd);font-size:1.4rem;font-weight:800;line-height:1.05}.badge small{display:block;font-family:Inter;font-size:.7rem;color:var(--mut);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.minis{display:flex;flex-wrap:wrap;gap:3px}.minis i{width:13px;height:19px;border-radius:3px;background:var(--grad);box-shadow:0 1px 3px #0005;transform:rotate(calc((var(--k) - 6) * 2deg))}
+.dealer{font-size:.82rem;color:var(--mut)}.dealer b{color:var(--gold)}
+.ring{width:74px;height:74px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring .trk{fill:none;stroke:var(--line);stroke-width:4}.ring .prg{fill:none;stroke:var(--ring);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:.95rem;text-align:center;line-height:1}.ring small{display:block;font-family:Inter;font-weight:500;font-size:.5rem;color:var(--mut);letter-spacing:.08em}
+.smas{position:absolute;right:92px;bottom:-6px;width:70px;opacity:.95;pointer-events:none;filter:drop-shadow(0 4px 8px #0006);transition:transform .3s}.smas.pop{animation:jump .6s}@keyframes jump{40%{transform:translateY(-12px) scale(1.08)}}
+.fs{position:fixed;z-index:-1;color:var(--fsc);opacity:var(--fso);font-size:4rem;pointer-events:none;animation:fl 11s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-30px) rotate(12deg)}}
+.flame{font-size:.8rem;margin-left:4px}.medal{width:1.6em;text-align:center;font-size:1.2rem}
+@media(max-width:520px){.hero{grid-template-columns:auto 1fr}.ring{position:absolute;right:12px;top:12px;width:58px;height:58px}.smas{display:none}}

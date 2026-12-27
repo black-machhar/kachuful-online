@@ -1,0 +1,13 @@
+/* Home screen */
+/* home */
+.home{min-height:100dvh;max-width:1080px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:18px}
+.hero-img{width:100%;max-width:500px;justify-self:center;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55));animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;background:var(--glass);color:var(--cream);box-shadow:none;border:1.5px solid var(--line);width:100%}
+.mode:hover:not(:disabled){background:rgba(255,211,107,.14)}
+.mode .ic{font-size:2rem}
+.mode b{display:block;font-family:var(--hd);font-size:1.15rem}
+.mode small{color:var(--mut);font-weight:500}
+.mode.pri{background:var(--grad);color:#2a1400}
+.mode.pri small{color:#5a3a00}
+a.mode{text-decoration:none}

@@ -1,0 +1,40 @@
+/* Shared widgets: avatars, name pills, theme swatches, bid chips, tables, toasts */
+.sw.ui{min-width:96px;justify-content:center}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:var(--avbg);border:2px solid var(--line);position:relative;flex:none}
+.av.s{width:34px;height:34px;font-size:1.1rem}
+.av.empty{border:2px dashed var(--line);background:transparent;color:var(--gold);cursor:pointer}
+.av.off{opacity:.45;filter:grayscale(1)}
+.rm{position:absolute;right:-8px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--ruby);color:#fff;font-size:.65rem;display:grid;place-items:center;cursor:pointer}
+.nm{font-size:.76rem;font-weight:600;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
+.tagx{font-size:.58rem;letter-spacing:.1em;color:var(--gold);border:1px solid var(--line);padding:0 6px;border-radius:99px}
+.sws{display:flex;gap:6px;flex-wrap:wrap}
+.sw{padding:6px 12px;min-height:36px;border-radius:99px;font-size:.78rem;background:var(--glass);color:var(--cream);box-shadow:none;border:1.5px solid var(--line);display:flex;align-items:center;gap:6px}
+.sw i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #fff6}
+.sw.on{border-color:var(--gold);background:rgba(255,211,107,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{width:52px;height:52px;padding:0;border-radius:16px;font-family:var(--hd);font-size:1.4rem;background:var(--glass);color:var(--gold);border:1.5px solid var(--line);box-shadow:none}
+.chip:hover:not(:disabled){background:var(--grad);color:#2a1400}
+.chip:disabled{text-decoration:line-through}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);animation:fill 3s linear forwards}
+@keyframes fill{to{width:100%}}
+.res{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:var(--glass);text-align:left;font-size:.88rem}
+.res .av{width:36px;height:36px;font-size:1.25rem}
+.res>span{flex:1}
+.ok{color:var(--teal)}
+.no{color:var(--ruby)}
+.rv{animation:rv .6s both}
+@keyframes rv{from{opacity:0;transform:translateY(18px) scale(.95)}}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+td,th{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+th{background:var(--thbg);color:var(--thc);position:sticky;top:0}
+tfoot td{font-weight:800;background:rgba(255,255,255,.08)}
+.p{color:var(--teal);font-weight:700}
+.m{color:var(--ruby);font-weight:700}
+.tw{max-height:280px;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+.note{background:rgba(255,211,107,.12);color:var(--gold);border-radius:12px;padding:8px 12px;font-size:.82rem}
+.cf{position:fixed;top:-20px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff3dc;color:#2a1400;padding:10px 18px;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 8px 24px #0008}
+
+#conn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:90;background:#2a1400;color:#fff3dc;border:1px solid var(--gold);padding:6px 16px;border-radius:99px;font-size:.82rem;font-weight:700;box-shadow:0 8px 24px #0006;animation:glow 1.3s infinite}
+.rejoin{background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid var(--line);border-radius:16px;padding:12px}

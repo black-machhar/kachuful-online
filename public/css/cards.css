@@ -1,0 +1,13 @@
+/* Playing cards (face / back / flying card) */
+.card{position:relative;width:var(--cw);height:var(--ch);perspective:700px;flex:none}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
+.card.up .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.b{background:repeating-linear-gradient(45deg,rgba(255,211,107,.28) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,211,107,.28) 0 2px,transparent 2px 8px),#8e1b34;box-shadow:inset 0 0 0 3px #8e1b34,inset 0 0 0 4px var(--gold),0 4px 12px rgba(0,0,0,.45)}
+.f{background:linear-gradient(160deg,#fffdf6,#f4ecd9);color:#1d1424;transform:rotateY(180deg);padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--hd);font-weight:800;font-size:calc(var(--cw)*.34);line-height:1}
+.f.r{color:#c0172e}
+.f .c{font-size:calc(var(--cw)*.62);text-align:center;line-height:1}
+.f .k small{display:block;font-size:.78em}
+.tc{position:absolute}
+.tc.w .f{box-shadow:0 0 0 3px var(--teal),0 0 24px var(--teal)}
+.fly{position:absolute;width:var(--sw);height:var(--sh);z-index:20;pointer-events:none;border-radius:5px;background:repeating-linear-gradient(45deg,rgba(255,211,107,.3) 0 2px,transparent 2px 6px),#8e1b34;box-shadow:inset 0 0 0 2px var(--gold),0 3px 8px rgba(0,0,0,.55)}

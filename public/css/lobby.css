@@ -1,0 +1,17 @@
+/* Lobby (table with seats + side panel) */
+/* lobby */
+.lob{max-width:1080px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.lhead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lhead h2{font-size:1.6rem}
+#lt{position:relative;height:min(62vh,470px);min-height:340px}
+.ltc{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;z-index:1;pointer-events:none}
+.ltc img{width:110px;filter:drop-shadow(0 8px 12px #0008)}
+.ltc b{display:block;font-family:var(--hd);font-size:1.8rem;letter-spacing:.2em;color:var(--gold)}
+.ls{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;z-index:2}
+.side{display:flex;flex-direction:column;gap:12px;text-align:left}
+.side .sec{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px}
+.side h3{font-size:1rem;margin-bottom:8px;color:var(--gold)}
+.code{font-family:var(--hd);font-size:2.6rem;font-weight:800;letter-spacing:.3em;text-align:center;line-height:1}
+.ls.xs .nm{font-size:.56rem;padding:0 4px}.ls.xs .tagx{display:none}
+.deckinfo{font-size:.78rem;margin-top:6px}
+.limit{font-size:.74rem;color:var(--mut)}

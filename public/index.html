@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff9f1">
+<script>document.documentElement.dataset.th=localStorage.getItem('kachuful_ui')||'light'</script>
+<title>Kachuful — Play with friends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Baloo+Bhai+2:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/themes.css"><link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/home.css"><link rel="stylesheet" href="css/lobby.css">
+<link rel="stylesheet" href="css/cards.css"><link rel="stylesheet" href="css/table.css"><link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/overlays.css"><link rel="stylesheet" href="css/responsive.css">
+</head><body data-tb="felt">
+<section id="home" class="home">
+  <img class="hero-img" src="img/logo.webp" alt="Kachuful" draggable="false">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><h1 class="gt" style="font-size:2.2rem">Choose how to play</h1><button class="g ib" data-x="uitoggle" title="Light / dark">🌗</button></div>
+    <div id="rejoin" class="rejoin" hidden></div>
+    <div id="modes" style="display:grid;gap:12px">
+      <button class="mode pri" id="mOnline"><span class="ic">🌐</span><span><b>Play Online</b><small>Real cards, live with friends &amp; bots</small></span></button>
+      <a class="mode" href="/score/"><span class="ic">📝</span><span><b>Score Keeper</b><small>Themed scoreboard for your real card game</small></span></a>
+      <button class="mode" data-x="guide"><span class="ic">📖</span><span><b>How to play</b><small>New to Kachuful? Learn in 1 minute</small></span></button>
+    </div>
+    <div id="oform" style="display:grid;gap:12px" hidden>
+      <input id="name" placeholder="Your name" maxlength="14" autocomplete="off">
+      <button id="create">Create a table</button>
+      <div class="mut" style="font-size:.8rem">— or join friends —</div>
+      <div class="row"><input id="jcode" placeholder="CODE" maxlength="4" style="text-transform:uppercase;text-align:center;letter-spacing:.3em"><button id="join" class="g">Join</button></div>
+      <div class="limit" id="limit"></div>
+      <button class="g sm" id="bk">← Back</button>
+    </div>
+  </div>
+</section>
+<section id="lobby" class="lob" hidden>
+  <div class="lhead"><h2 class="gt">Kachuful Table</h2><div class="row"><button class="g ib" data-x="uitoggle" title="Light / dark">🌗</button><button class="g sm" data-x="react">💬 Quick chat</button><button class="g sm" data-x="guide">📖 How to play</button><button class="danger sm" data-x="leave">🚪 Leave</button></div></div>
+  <div id="lt"><div class="tbl"><i class="rim"></i><i class="surf"></i><i class="ring"></i><i class="emb">♠ ♦ ♣ ♥</i></div><div class="ltc"><img src="img/wave.webp" alt=""><b id="lcode2"></b></div></div>
+  <div class="side">
+    <div class="sec"><h3>Invite friends</h3><div class="code gt" id="lcode"></div>
+      <div class="row" style="margin-top:10px"><button class="g sm" data-x="copy" style="flex:1">🔗 Copy link</button><button class="g sm" data-x="share" style="flex:1">💬 Share</button><button class="g sm" data-x="qr">QR</button></div>
+      <div id="qrbox" hidden style="margin-top:10px;display:flex;justify-content:center"><div id="qr" style="background:#fff;padding:8px;border-radius:12px"></div></div></div>
+    <div class="sec"><h3>Game setup</h3><div id="hostOpts"><div class="row"><label style="flex:1;font-size:.75rem" class="mut">Start cards<input id="oStart" type="number" min="1" max="13" value="1"></label><label style="flex:1;font-size:.75rem" class="mut">Max cards<input id="oMax" type="number" min="1" max="13" value="7"></label></div></div>
+      <div class="deckinfo mut" id="deckinfo"></div><div id="wait" class="mut">Waiting for the host to start…</div></div>
+    <div class="sec"><h3>Table theme</h3><div class="sws" id="lsw"></div><h3 style="margin-top:12px">Interface</h3><div class="sws"><button class="sw ui" data-x="ui" data-k="light">☀️ Light</button><button class="sw ui" data-x="ui" data-k="dark">🌙 Dark</button></div></div>
+    <button id="start">Start game</button>
+  </div>
+</section>
+<section id="game" hidden>
+  <div class="top"><div class="rinfo" id="rinfo"></div><div class="trump" id="trump"></div>
+    <div class="tb"><button class="g ib" data-x="pal" title="Themes">🎨</button><button class="g ib" data-x="mute" id="mb"></button><button class="g ib" data-x="vmic" id="vb" title="Join voice chat">🎙</button><button class="g ib" data-x="menu">⋯</button><button class="g ib" data-x="leave" title="Exit">🚪</button></div></div>
+  <div id="strip"></div>
+  <div id="vbar"><button id="vmode" class="g sm" hidden title="Switch between push-to-talk and open mic">🎚 Push to talk</button><button id="ptt" hidden>🎙<small>Hold to talk</small></button></div>
+  <div id="table"><div class="tbl"><i class="rim"></i><i class="surf"></i><i class="ring"></i><i class="emb">♠ ♦ ♣ ♥</i></div><div id="lead"></div><div id="center"></div><img id="mas" class="mas" src="img/wave.webp" alt="" hidden></div>
+  <div id="msg"></div>
+  <div id="me"><div id="act"></div><div class="quick"><button class="g sm" data-x="react">💬<span class="lbl"> Quick chat</span></button><button class="g sm" id="lastb" data-x="last" hidden>🃏<span class="lbl"> Last trick</span></button></div><div id="hand"></div></div>
+</section>
+<div id="conn" hidden>Reconnecting…</div>
+<div id="thm" class="pop" hidden></div>
+<div id="tray" hidden></div>
+<div id="ov" class="ov" hidden><div class="panel" id="ovb"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body></html>

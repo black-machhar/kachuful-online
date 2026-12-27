@@ -1,0 +1,23 @@
+{
+  "name": "kachuful",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kachuful — online multiplayer (up to 20 players), score keeper and classic scoreboard",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test",
+    "test:browser": "node tests/browser/online.cjs && node tests/browser/score.cjs && node tests/browser/classic.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0"
+  }
+}

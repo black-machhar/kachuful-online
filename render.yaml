@@ -1,0 +1,19 @@
+# One-click setup for Render (Blueprint). Dashboard → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: kachuful
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: TRUST_PROXY
+        value: "1"
+      # Optional (free Upstash Redis) so tables survive a restart/sleep:
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
